@@ -831,12 +831,12 @@ function playItems(){
   startUse();
 }
 async function openSample(){
-  // 샘플: Suno AI로 만든 곡 「나도 가수가 되고 싶어요」 자동 채보 악보
+  // 샘플: Suno AI로 만든 곡 「I Want to Be a Singer Too」 자동 채보 악보
   cache.clear(); cur=1;
   try{
     const its=await Promise.all([1,2].map(async i=>loadFile(new File([await (await fetch(`img/sample/p${i}.webp`)).blob()],"suno-sample#"+i,{type:"image/webp"}))));
     pages=pagesOf(its); sess={files:its.map(it=>({name:it.name,blob:it.blob})),id:null}; sample=false; total=pages.length;
-    $("#title").textContent="나도 가수가 되고 싶어요 (샘플)";
+    $("#title").textContent="I Want to Be a Singer Too (샘플)";
   }catch(e){ pages=[]; sess={files:[],id:null}; sample=true; total=6; $("#title").textContent="샘플 악보 (6쪽)"; }
   startUse();
 }
