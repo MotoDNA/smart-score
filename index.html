@@ -377,6 +377,8 @@ body.bg-black .th canvas{outline-color:#444}
 #pages{will-change:transform;transform-origin:50% 50%}
 #zoomChip{position:absolute;right:12px;top:64px;z-index:16;display:none;border-radius:999px;background:var(--sheet);font-size:13px;padding:6px 12px;box-shadow:0 4px 14px rgba(40,30,20,.18)}
 #zoomChip.on{display:block}
+#edView{display:none;position:absolute;right:16px;bottom:16px;z-index:41;border-radius:999px;background:#1d1b18;color:#fffdf8;border:0;padding:11px 20px;font-size:15px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+body.editing #edView{display:block}
 #tStr .tsets{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:8px}
 #tStr .tsets button{font-size:12px;padding:4px 9px;border-radius:999px}
 #tStr .tsets button.on{background:var(--ink);color:var(--sheet)}
@@ -447,7 +449,7 @@ body.night #stage{background:#111}
     <span class="edMode ed">EDIT</span>
     <button class="ed" id="edPrev">‹ 이전</button>
     <button class="ed" id="edNext">다음 ›</button>
-    <button class="ed" id="edDone">완료</button>
+    <button class="ed" id="edDone">▶ 악보 보기</button>
     <button id="btnSet" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div id="work">
@@ -483,7 +485,7 @@ body.night #stage{background:#111}
     <div class="flash" id="flashL"></div>
     <div class="flash" id="flashR"></div>
     <button id="zoomChip">100% · 원래 크기로</button>
-    <div id="pend"></div><button id="undoTurn">↶ 되돌리기</button><div id="songTip"></div>
+    <button id="edView">▶ 악보 보기로</button><div id="pend"></div><button id="undoTurn">↶ 되돌리기</button><div id="songTip"></div>
   </main>
   </div>
 </div>
@@ -1597,7 +1599,8 @@ function undo(){ const u=undoStack.pop(); if(!u) return; redoStack.push({k:u.k,p
 function redo(){ const u=redoStack.pop(); if(!u) return; undoStack.push({k:u.k,prev:JSON.stringify(INK[u.k]||[])}); INK[u.k]=JSON.parse(u.prev); saveInk(); redrawAll(); updUndo(); }
 $("#inkUndo").onclick=undo; $("#inkRedo").onclick=redo;
 $("#btnInk").onclick=()=>{ if(!total){ toast("먼저 악보를 열어 주세요"); return; } if(editing) ovClose("edit"); else { ovPush("edit"); setEditing(true); } };
-$("#edPrev").onclick=()=>go(-1); $("#edNext").onclick=()=>go(+1); $("#edDone").onclick=()=>ovClose("edit");
+$("#edPrev").onclick=()=>go(-1); $("#edNext").onclick=()=>go(+1); $("#edDone").onclick=()=>ovClose("edit"); $("#edView").onclick=e=>{ e.stopPropagation(); ovClose("edit"); toast("편집 내용은 저장됐어요",1000); };
+["pointerdown","pointerup"].forEach(ev=>$("#edView").addEventListener(ev,e=>e.stopPropagation()));
 $("#edClear").onclick=()=>{ const ks=[...document.querySelectorAll(".pgw")].map(w=>pageKey(+w.dataset.n)); ks.forEach(k=>{ remember(k); INK[k]=[]; }); saveInk(); redrawAll(); toast("이 쪽을 비웠어요 · 되돌리기로 살릴 수 있어요",1800); };
 addEventListener("keydown",e=>{ if(!editing||e.target.closest?.("input")) return;
   const mod=e.metaKey||e.ctrlKey;
