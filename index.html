@@ -185,15 +185,15 @@ input[type=range]{accent-color:var(--ink)}
 .stepNo b{color:var(--accent);font-weight:400}
 .step h1{margin:0;font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(26px,5vw,36px);line-height:1.25}
 .step p{color:var(--muted);line-height:1.6;margin:8px 0 0}
-#carousel{position:relative;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px calc(50% - 85px) 26px;margin:6px -24px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#carousel{position:relative;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:calc(var(--sz,170px)*.15 + 30px) calc(50% - var(--slot,170px)/2) 26px;margin:6px -24px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 #carousel::-webkit-scrollbar{display:none}
-.ic{flex:none;width:170px;scroll-snap-align:center;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;will-change:transform}
+.ic{flex:none;width:var(--slot,170px);scroll-snap-align:center;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;will-change:transform}
 .ic:hover{border:0}.ic:active{background:transparent}
-.ic .art{position:relative;width:170px;height:170px;display:flex;align-items:center;justify-content:center}
-.ic .art img{position:relative;z-index:1;width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(60,40,20,.18));transition:transform .35s cubic-bezier(.3,1.5,.5,1);-webkit-user-drag:none;pointer-events:none}
-.ic .art .shadow{position:absolute;bottom:6px;left:50%;width:110px;height:16px;margin-left:-55px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,20,.28),transparent);transition:transform .35s,opacity .35s}
-.ic b{font-weight:500;font-size:16px;margin-top:10px}
-.ic small{font-family:"Gowun Batang",serif;font-style:italic;color:var(--muted)}
+.ic .art{position:relative;width:var(--sz,170px);height:var(--sz,170px);display:flex;align-items:center;justify-content:center}
+.ic .art img{position:relative;z-index:1;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(60,40,20,.18));transition:transform .35s cubic-bezier(.3,1.5,.5,1);-webkit-user-drag:none;pointer-events:none}
+.ic .art .shadow{position:absolute;bottom:6px;left:50%;width:65%;height:16px;margin-left:-32.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,20,.28),transparent);transition:transform .35s,opacity .35s}
+.ic b{font-weight:500;font-size:min(16px,calc(var(--slot,170px)*.11));white-space:nowrap;margin-top:calc(var(--sz,170px)*.14)}
+.ic small{font-size:min(13px,calc(var(--slot,170px)*.1));white-space:nowrap;font-family:"Gowun Batang",serif;font-style:italic;color:var(--muted)}
 .ic.cur .art img{transform:scale(1.12)}
 .ic.cur .art .shadow{transform:scaleX(1.15)}
 .ic.boing .art img{animation:hop .75s cubic-bezier(.3,1.4,.5,1)}
@@ -1253,14 +1253,21 @@ KEYS.forEach(k=>{ const p=PRESETS[k], b=document.createElement("button"); b.clas
   b.innerHTML=`<div class="art"><span class="shadow"></span><img src="img/inst/${k}.webp" alt="${p.name}" draggable="false"></div><b>${p.name}</b><small>${p.en}</small>`;
   b.onclick=()=>{ if(S.inst===k){ boing(b); } else centerTo(k,true); }; car.append(b); });
 $("#instDots").innerHTML="<i></i>".repeat(KEYS.length);
-function centerTo(k,smooth){ const b=car.querySelector(`[data-k="${k}"]`); if(!b) return; car.scrollTo({left:b.offsetLeft-(car.clientWidth-b.offsetWidth)/2, behavior:smooth?"smooth":"auto"}); }
+/* 휴대폰 3개 · 넓은 화면 5개가 온전히 보이게 칸 너비를 정함 */
+let carN=3;
+function layoutCar(){ const w=car.clientWidth; if(!w) return; carN=w>=640?5:3; const slot=w/carN;
+  car.style.setProperty("--slot",slot+"px"); car.style.setProperty("--sz",Math.min(slot,220,innerHeight*.3)+"px"); }
+function centerTo(k,smooth){ layoutCar(); const b=car.querySelector(`[data-k="${k}"]`); if(!b) return; car.scrollTo({left:b.offsetLeft-(car.clientWidth-b.offsetWidth)/2, behavior:smooth?"smooth":"auto"}); }
 function boing(b){ b.classList.remove("boing"); void b.offsetWidth; b.classList.add("boing"); }
 let carT, lastCur=null;
 function onCarScroll(){
   const mid=car.scrollLeft+car.clientWidth/2; let best=null, bd=1e9;
   car.querySelectorAll(".ic").forEach(b=>{
-    const c=b.offsetLeft+b.offsetWidth/2, d=(c-mid)/b.offsetWidth, a=Math.min(1.6,Math.abs(d));
-    b.style.transform=`translateY(${a*a*14}px) scale(${1-a*.16}) rotate(${d*-5}deg)`; b.style.opacity=Math.max(.45,1-a*.4); b.style.filter=a>.5?`saturate(${1-Math.min(.6,(a-.5)*.8)})`:"none";
+    const c=b.offsetLeft+b.offsetWidth/2, d=(c-mid)/b.offsetWidth, a=Math.abs(d), near=Math.min(1,a);
+    // 가운데는 크게, 옆은 작게. 화면 밖으로 걸치는 악기는 숨겨 잘려 보이지 않게
+    const vis=Math.max(0,Math.min(1,1-(a-(carN-1)/2)/.5));
+    b.style.transform=`translateY(${near*14}px) rotate(${d*-5}deg)`; b.style.opacity=(1-near*.45)*vis; b.style.filter=a>.5?`saturate(${1-Math.min(.6,(a-.5)*.8)})`:"none";
+    b.querySelector(".art").style.transform=`scale(${1.2-.52*near})`;
     if(Math.abs(d)<bd){ bd=Math.abs(d); best=b; }
   });
   car.querySelectorAll(".ic").forEach(b=>b.classList.toggle("cur",b===best));
