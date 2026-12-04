@@ -1,6 +1,6 @@
 {
-  "name": "ScoreTurn — 핸즈프리 악보",
-  "short_name": "ScoreTurn",
+  "name": "ClefTurn — 핸즈프리 악보",
+  "short_name": "ClefTurn",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
