@@ -375,6 +375,11 @@ body.bg-black .th.on{color:#f0a89c}
 body.bg-black .th canvas{outline-color:#444}
 /* ---------- 확대 ---------- */
 #pages{will-change:transform;transform-origin:50% 50%}
+/* 뒤로 버튼 · 전체화면(위 막대 숨김)에서는 쪽 미리보기도 숨김 */
+.navBack{display:inline-flex;align-items:center;justify-content:center;flex:none}
+#bar .navBack{padding:7px 6px}
+.step .navBack{align-self:flex-start;margin:-8px 0 10px -12px;width:44px;height:44px;padding:0;border-color:transparent;background:none}
+body.rail:not(.editing) #bar.hide~#work #rail{display:none}
 #zoomChip{position:absolute;right:12px;top:64px;z-index:16;display:none;border-radius:999px;background:var(--sheet);font-size:13px;padding:6px 12px;box-shadow:0 4px 14px rgba(40,30,20,.18)}
 #zoomChip.on{display:block}
 #edView{display:none;position:absolute;right:16px;bottom:16px;z-index:41;border-radius:999px;background:#1d1b18;color:#fffdf8;border:0;padding:11px 20px;font-size:15px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28)}
@@ -443,6 +448,7 @@ body.night #stage{background:#111}
 <body>
 <div id="app">
   <header id="bar">
+    <button class="navBack" title="뒤로" aria-label="뒤로"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div id="title">ClefTurn</div>
     <span id="instBadge"></span>
     <div id="pageInfo">– / –</div>
@@ -556,6 +562,7 @@ body.night #stage{background:#111}
     <div class="home-fine">고개를 돌리면, 다음 장.</div>
   </section>
   <section class="step" id="stepInst">
+    <button class="navBack" title="뒤로" aria-label="뒤로"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="stepNo"><b>1</b> / 2 &nbsp;악기</div>
     <h1>무엇을 연주하세요?</h1>
     <div id="carousel"></div>
@@ -563,6 +570,7 @@ body.night #stage{background:#111}
     <div class="stepFoot"><button class="primary" id="toLoad">선택 완료</button></div>
   </section>
   <section class="step" id="stepLoad">
+    <button class="navBack" title="뒤로" aria-label="뒤로"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="stepNo" id="loadNo"><b>2</b> / 2 &nbsp;악보</div>
     <h1>악보를 불러올게요</h1>
     <p>PDF나 악보 사진을 골라 주세요. 여러 개를 한 번에 골라도 되고, 섞어도 됩니다.</p>
@@ -922,15 +930,15 @@ function go(dir){ // dir: +1 다음, -1 이전
   const f=dir>0?$("#flashR"):$("#flashL"); f.classList.add("on"); setTimeout(()=>f.classList.remove("on"),350);
   const atLoopEnd=LOOP.b&&cur>=LOOP.a&&cur+per()-1>=LOOP.b;
   if(S.half&&per()===1&&!editing){ // 반 페이지 넘김: 다음 쪽 윗부분 → 다음 쪽 전체
-    if(half){ half=false; if(dir>0) cur++; resetZoom(); show(); return; }
-    if(dir>0&&cur<total&&!atLoopEnd){ half=true; resetZoom(); show(); return; }
+    if(half){ half=false; if(dir>0) cur++; turnShow(); return; }
+    if(dir>0&&cur<total&&!atLoopEnd){ half=true; turnShow(); return; }
   }
-  if(dir>0&&atLoopEnd){ cur=LOOP.a; half=false; resetZoom(); show(); toast(`구간 반복 ↺ ${LOOP.a}쪽부터`,900); return; }
+  if(dir>0&&atLoopEnd){ cur=LOOP.a; half=false; turnShow(); toast(`구간 반복 ↺ ${LOOP.a}쪽부터`,900); return; }
   const n=Math.max(1,Math.min(cur+dir*step(), total-per()+1));
   if(n===cur){ toast(dir>0?"마지막 페이지":"첫 페이지",700); return; }
-  cur=n; resetZoom(); show();
+  cur=n; turnShow();
 }
-function jumpTo(n){ if(!total) return; cur=Math.max(1,Math.min(n,total-per()+1)); half=false; resetZoom(); show(); }
+function jumpTo(n){ if(!total) return; cur=Math.max(1,Math.min(n,total-per()+1)); half=false; turnShow(); }
 function keyToPage(k){ if(sample){ const m=/#(\d+)$/.exec(k||""); return m?+m[1]:0; } return pages.findIndex(p=>p.key===k)+1; }
 /* 세트리스트: 곡이 바뀌면 그 곡의 템포·박자·이조를 적용, 곡 끝에서 "다음 곡" 안내 */
 function songCheck(){
@@ -1094,7 +1102,7 @@ function turnBy(dir){
   const from={cur,half,dir}; go(dir);
   if(cur!==from.cur||half!==from.half){ undoFrom=from; undoAt=performance.now(); const u=$("#undoTurn"); u.classList.add("on"); clearTimeout(undoT); undoT=setTimeout(()=>{ u.classList.remove("on"); },3000); }
 }
-function doUndo(){ if(!undoFrom) return; cur=undoFrom.cur; half=undoFrom.half; undoFrom=null; clearTimeout(undoT); $("#undoTurn").classList.remove("on"); resetZoom(); show(); toast("되돌렸어요",800); }
+function doUndo(){ if(!undoFrom) return; cur=undoFrom.cur; half=undoFrom.half; undoFrom=null; clearTimeout(undoT); $("#undoTurn").classList.remove("on"); turnShow(); toast("되돌렸어요",800); }
 
 /* 카메라 창의 막대 (현재 값 / 기준선) */
 function buildGauges(){
@@ -1209,6 +1217,7 @@ $("#resetInst").onclick=()=>{ delete S.cfg[S.inst]; save(); refreshAll(); toast(
 
 /* ---------- 버튼 / 터치 / 키보드 ---------- */
 function goStep(id){ navPush({v:STEP_V[id]}); document.querySelectorAll(".step").forEach(x=>x.classList.toggle("on",x.id===id)); $("#welcome").classList.add("on"); if(id==="stepInst") requestAnimationFrame(()=>{ centerTo(S.inst,false); onCarScroll(); }); }
+document.querySelectorAll(".navBack").forEach(b=>b.onclick=()=>history.back());
 $("#btnOpen").onclick=()=>goStep("stepLoad");
 $("#toLoad").onclick=()=>goStep("stepLoad");
 let startMode="play";
@@ -1298,6 +1307,7 @@ $("#stage").addEventListener("pointerdown",e=>{ if(editing){ px=null; return; }
   px=e.clientX; pt=performance.now(); });
 $("#stage").addEventListener("pointerup",e=>{
   if(px===null) return; const dx=e.clientX-px, w=$("#stage").clientWidth; px=null;
+  if(moved) return; // 확대·이동한 터치
   if(Math.abs(dx)>60 && performance.now()-pt<600){ go(dx<0?+1:-1); return; }
   if(hitJump(e)) return;
   const r=(e.clientX-$("#stage").getBoundingClientRect().left)/w;
@@ -1400,27 +1410,36 @@ $("#mTap").onclick=()=>{ const n=performance.now(); taps=taps.filter(t=>n-t<2500
 ["pointerdown","pointerup"].forEach(ev=>$("#metro").addEventListener(ev,e=>e.stopPropagation()));
 mDraw();
 
-/* ---------- 편집 중 확대: 두 손가락으로 벌리기·끌기 (맥 트랙패드는 벌리기/두 손가락 쓸기) ---------- */
-let Z={z:1,x:0,y:0,hi:1}, pinch=null, inkCancel=null, wz=0; const tp=new Map();
+/* ---------- 확대(연주·편집): 두 손가락으로 벌리기·끌기, 연주 중 확대했을 때는 한 손가락으로도 끌기 (맥 트랙패드는 벌리기/두 손가락 쓸기) ---------- */
+let Z={z:1,x:0,y:0,hi:1}, pinch=null, inkCancel=null, wz=0, moved=false; const tp=new Map(); // moved: 이번 터치로 확대·이동을 했으면 쪽 넘김으로 보지 않음
 function applyZoom(){
   $("#pages").style.transform=Z.z>1.001?`translate(${Z.x}px,${Z.y}px) scale(${Z.z})`:"";
   const c=$("#zoomChip"); c.classList.toggle("on",Z.z>1.01); c.textContent=`${Math.round(Z.z*100)}% · 원래 크기로`;
 }
 function resetZoom(){ const was=Z.hi; Z={z:1,x:0,y:0,hi:1}; applyZoom(); if(was!==1) cache.clear(); }
+/* 쪽이 바뀔 때: 연주 중이면 배율을 유지하고 새 쪽의 위쪽부터, 편집 중이면 원래 크기로 */
+function viewTop(){ const h=Math.max(0,...[...document.querySelectorAll("#pages .pgw")].map(w=>w.offsetHeight)); Z.x=0; Z.y=Math.max(0,(h*Z.z-$("#stage").clientHeight)/2); applyZoom(); }
+function turnShow(){ if(editing||Z.z<=1.01){ resetZoom(); return show(); } return show().then(viewTop); }
 function clampPan(){ const st=$("#stage"), lx=st.clientWidth*(Z.z-1)/2+40, ly=st.clientHeight*(Z.z-1)/2+40;
   Z.x=Math.max(-lx,Math.min(lx,Z.x)); Z.y=Math.max(-ly,Math.min(ly,Z.y)); if(Z.z<=1.001) Z.x=Z.y=0; }
 function sharpen(){ const hi=Z.z>1.3?Math.min(3,Math.ceil(Z.z)):1; if(hi!==Z.hi){ Z.hi=hi; cache.clear(); show(); } } // 확대한 만큼 다시 선명하게 그림
 (()=>{ const stg=$("#stage");
   const geo=()=>{ const [a,b]=[...tp.values()], r=stg.getBoundingClientRect(); return {d:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1])), fx:(a[0]+b[0])/2-r.left-r.width/2, fy:(a[1]+b[1])/2-r.top-r.height/2}; };
+  let pan0=null;
   const startPinch=()=>{ pinch=Object.assign(geo(),{z:Z.z,x:Z.x,y:Z.y}); };
-  stg.addEventListener("pointerdown",e=>{ if(!editing||e.pointerType!=="touch") return; tp.set(e.pointerId,[e.clientX,e.clientY]);
-    if(tp.size===2){ if(inkCancel){ inkCancel(); inkCancel=null; } closeChord(); document.querySelector(".txtIn")?.blur(); startPinch(); } },true);
-  stg.addEventListener("pointermove",e=>{ if(!tp.has(e.pointerId)) return; tp.set(e.pointerId,[e.clientX,e.clientY]); if(!pinch||tp.size<2) return;
+  stg.addEventListener("pointerdown",e=>{ if(editing?e.pointerType!=="touch":(!total||e.button>0||e.target.closest("#metro,button,input,select"))) return;
+    if(!tp.size){ moved=false; pan0=[e.clientX,e.clientY]; } tp.set(e.pointerId,[e.clientX,e.clientY]);
+    if(tp.size===2){ moved=true; if(inkCancel){ inkCancel(); inkCancel=null; } closeChord(); document.querySelector(".txtIn")?.blur(); startPinch(); } },true);
+  stg.addEventListener("pointermove",e=>{ const p0=tp.get(e.pointerId); if(!p0) return; if(e.pointerType==="mouse"&&!e.buttons){ tp.delete(e.pointerId); return; } tp.set(e.pointerId,[e.clientX,e.clientY]);
+    if(!editing&&!pinch&&tp.size===1&&Z.z>1.01){ // 연주 중 한 손가락 이동
+      if(!moved){ if(Math.hypot(e.clientX-pan0[0],e.clientY-pan0[1])<8) return; moved=true; }
+      Z.x+=e.clientX-p0[0]; Z.y+=e.clientY-p0[1]; clampPan(); applyZoom(); return; }
+    if(!pinch||tp.size<2) return;
     e.preventDefault(); e.stopPropagation(); const g=geo(), z=Math.max(1,Math.min(5,pinch.z*g.d/pinch.d));
     Z.z=z; Z.x=g.fx-(pinch.fx-pinch.x)*(z/pinch.z); Z.y=g.fy-(pinch.fy-pinch.y)*(z/pinch.z); clampPan(); applyZoom(); },true);
   const pEnd=e=>{ if(!tp.delete(e.pointerId)) return; if(tp.size>=2) startPinch(); else if(tp.size===0&&pinch){ pinch=null; sharpen(); } };
   stg.addEventListener("pointerup",pEnd,true); stg.addEventListener("pointercancel",pEnd,true);
-  stg.addEventListener("wheel",e=>{ if(!editing) return; const r=stg.getBoundingClientRect();
+  stg.addEventListener("wheel",e=>{ if(!total||e.target.closest("#metro")) return; const r=stg.getBoundingClientRect();
     if(e.ctrlKey||e.metaKey){ const fx=e.clientX-r.left-r.width/2, fy=e.clientY-r.top-r.height/2, z0=Z.z, z=Math.max(1,Math.min(5,z0*Math.exp(-e.deltaY*.01)));
       Z.x=fx-(fx-Z.x)*(z/z0); Z.y=fy-(fy-Z.y)*(z/z0); Z.z=z; }
     else if(Z.z>1.001){ Z.x-=e.deltaX; Z.y-=e.deltaY; } else return;
@@ -1810,7 +1829,7 @@ let railDrag=false;
   const end=e=>{ if(!d||e.pointerId!==d.id) return; clearTimeout(d.t); clearInterval(d.scroll); const dd=d; d=null; clearIns();
     if(dd.on){ railDrag=false; dd.g.remove(); dd.el.classList.remove("drag");
       if(e.type==="pointerup"){ const from=idxOf(dd.el); let to=dd.to; if(to>from) to--; movePage(from,to); } return; }
-    if(e.type==="pointerup"&&!dd.moved){ const i=idxOf(dd.el); if(i>=0){ cur=Math.max(1,Math.min(i+1,total-per()+1)); resetZoom(); show(); } } };
+    if(e.type==="pointerup"&&!dd.moved){ const i=idxOf(dd.el); if(i>=0){ cur=Math.max(1,Math.min(i+1,total-per()+1)); turnShow(); } } };
   addEventListener("pointerup",end); addEventListener("pointercancel",end);
   R.addEventListener("touchmove",e=>{ if(d&&d.on) e.preventDefault(); },{passive:false});
   R.addEventListener("contextmenu",e=>e.preventDefault());
