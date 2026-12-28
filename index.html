@@ -2113,6 +2113,21 @@ async function offlineState(){
   }catch(e){ console.warn(e); el.textContent="이 브라우저에서는 오프라인 저장을 할 수 없어요."; }
 }
 offlineState();
+
+/* ---------- 새 버전 알림: 열어 둔 채 오래 쓴 화면이면 첫 화면에서 새로고침 권유 ---------- */
+const WEB_VER=20; // sw.js 버전, version.json 의 web 과 같이 올림
+let updAsked=0, updBusy=false;
+async function checkUpdate(){
+  const home=()=>document.visibilityState==="visible"&&$("#welcome").classList.contains("on")&&!$("#dlg").classList.contains("on")&&!items.length;
+  if(updBusy||!home()||!/^https?:$/.test(location.protocol)) return; updBusy=true;
+  try{
+    const v=(await (await fetch("version.json?"+Date.now(),{cache:"no-store"})).json()).web;
+    if(!(v>WEB_VER)||v===updAsked||!home()) return; updAsked=v;
+    const r=await dialog({title:"새 버전이 나왔어요",text:"새로고침하면 바로 최신 버전으로 바뀌어요. 저장한 악보와 필기, 설정은 그대로 남아요.",buttons:[["나중에",0],["새로고침",1,"primary"]]});
+    if(r&&r.v){ await fetch(location.pathname,{cache:"reload"}).catch(()=>{}); location.reload(); }
+  }catch(e){} finally{ updBusy=false; }
+}
+checkUpdate(); document.addEventListener("visibilitychange",checkUpdate);
 </script>
 </body>
 </html>
