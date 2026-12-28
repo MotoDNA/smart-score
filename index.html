@@ -389,7 +389,7 @@ body.bg-black .th canvas{outline-color:#444}
 .spPart{position:absolute;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .spPart.on{border:2px solid var(--accent);background:rgba(142,42,29,.09)}
 .spPart i{font-style:normal;width:40px;height:40px;border-radius:50%;background:rgba(29,27,24,.9);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.spLine{position:absolute;display:flex;align-items:center;justify-content:center;touch-action:none}
+.spLine{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;touch-action:none}
 .spLine.v{width:44px;cursor:ew-resize}.spLine.h{height:44px;cursor:ns-resize}
 .spLine::before{content:"";position:absolute;background:var(--accent)}
 .spLine.v::before{width:3px;top:0;bottom:0;left:20.5px}.spLine.h::before{height:3px;left:0;right:0;top:20.5px}
@@ -1710,16 +1710,18 @@ async function openSplit(){
 function drawSplit(){
   const A=$("#spArea"), pg=$("#spPage"), W=Math.max(40,A.clientWidth-40), H=Math.max(40,A.clientHeight-32), w=Math.min(W,H*SP.a);
   pg.style.width=w+"px"; pg.style.height=w/SP.a+"px";
-  pg.querySelectorAll(".spPart,.spLine").forEach(e=>e.remove());
-  const L=spLeaves(SP.root), pc=v=>v*100+"%";
+  const L=spLeaves(SP.root), LN=spLines(SP.root), pc=v=>v*100+"%";
+  pg.querySelectorAll(".spPart").forEach(e=>e.remove());
+  pg.querySelectorAll(".spLine").forEach(e=>{ if(!LN.some(([n])=>n===e.node)) e.remove(); }); // 끄는 중인 선은 그대로 두고 위치만 옮김
   L.forEach(([n,r],i)=>{ const d=document.createElement("div"); d.className="spPart"+(L.length>1&&n===SP.sel?" on":""); Object.assign(d.style,{left:pc(r[0]),top:pc(r[1]),width:pc(r[2]-r[0]),height:pc(r[3]-r[1])});
     if(L.length>1) d.innerHTML=`<i>${i+1}</i>`; d.onclick=()=>{ SP.sel=n; drawSplit(); }; pg.append(d); });
-  spLines(SP.root).forEach(([n,r])=>{ const d=document.createElement("div"), at=n.v?r[0]+(r[2]-r[0])*n.at:r[1]+(r[3]-r[1])*n.at; d.className="spLine "+(n.v?"v":"h"); d.innerHTML=`<span>${n.v?"↔":"↕"}</span>`;
-    Object.assign(d.style,n.v?{left:`calc(${pc(at)} - 22px)`,top:pc(r[1]),height:pc(r[3]-r[1])}:{top:`calc(${pc(at)} - 22px)`,left:pc(r[0]),width:pc(r[2]-r[0])});
-    d.onpointerdown=e=>{ e.preventDefault(); const b=pg.getBoundingClientRect(), s=n.v?e.clientX:e.clientY, a0=n.at, len=n.v?b.width*(r[2]-r[0]):b.height*(r[3]-r[1]);
-      const mv=q=>{ if(q.pointerId!==e.pointerId) return; n.at=clampAt(a0+((n.v?q.clientX:q.clientY)-s)/len); drawSplit(); }, up=q=>{ if(q.pointerId!==e.pointerId) return; removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up); };
-      addEventListener("pointermove",mv); addEventListener("pointerup",up); addEventListener("pointercancel",up); };
-    pg.append(d); });
+  LN.forEach(([n,r])=>{ const at=n.v?r[0]+(r[2]-r[0])*n.at:r[1]+(r[3]-r[1])*n.at; let d=[...pg.querySelectorAll(".spLine")].find(e=>e.node===n);
+    if(!d){ d=document.createElement("div"); d.node=n; d.className="spLine "+(n.v?"v":"h"); d.innerHTML=`<span>${n.v?"↔":"↕"}</span>`; pg.append(d);
+      let g=null; const end=e=>{ if(g&&g.id===e.pointerId) g=null; };
+      d.onpointerdown=e=>{ if(g||e.button) return; e.preventDefault(); const b=pg.getBoundingClientRect(), r=d.box; g={id:e.pointerId,s:n.v?e.clientX:e.clientY,a:n.at,len:n.v?b.width*(r[2]-r[0]):b.height*(r[3]-r[1])}; try{ d.setPointerCapture(e.pointerId); }catch(x){} };
+      d.onpointermove=e=>{ if(!g||g.id!==e.pointerId) return; if(e.pointerType==="mouse"&&!e.buttons){ g=null; return; } n.at=clampAt(g.a+((n.v?e.clientX:e.clientY)-g.s)/g.len); drawSplit(); };
+      d.onpointerup=d.onpointercancel=d.onlostpointercapture=end; }
+    d.box=r; Object.assign(d.style,n.v?{left:`calc(${pc(at)} - 22px)`,top:pc(r[1]),height:pc(r[3]-r[1])}:{top:`calc(${pc(at)} - 22px)`,left:pc(r[0]),width:pc(r[2]-r[0])}); });
   const s=spSelRect(), k=L.length; $("#spV").disabled=s[2]-s[0]<.2; $("#spH").disabled=s[3]-s[1]<.2; $("#spReset").style.display=k>1?"":"none";
   $("#spOk").disabled=k<2; $("#spOk").textContent=k<2?"쪽 나누기":`${k}쪽으로 나누기`;
   $("#spHint").textContent=k<2?"나눌 방향을 고르세요":"선을 끌어 위치를 맞추세요 · 조각을 누르고 또 나눌 수 있어요";
