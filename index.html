@@ -339,7 +339,7 @@ button.link{border:0;background:none;color:var(--muted);text-decoration:underlin
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
 .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 2px 10px;border-radius:10px;background:var(--paper);font-size:12px;line-height:1.2;word-break:keep-all}
 .acts svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-body:not(.editing) #edClear{display:none}
+body:not(.editing) #edClear,body:not(.editing) #edSplit2{display:none}
 body.editing #btnInk,body.editing #btnCam,body.editing #btnCal,body.editing #btnOpen{display:none}
 .row.sp{justify-content:space-between;font-size:14px;margin:10px 0}
 .row .seg{flex:none}
@@ -373,6 +373,28 @@ body.bg-black #rail{background:#1e1e1e;border-right-color:#333}
 body.bg-black .th{color:#aaa}
 body.bg-black .th.on{color:#f0a89c}
 body.bg-black .th canvas{outline-color:#444}
+/* ---------- 쪽 나누기 ---------- */
+#split{position:fixed;inset:0;z-index:46;display:none;flex-direction:column;background:var(--stage,#e9e3d6);touch-action:none;user-select:none;-webkit-user-select:none}
+#split.on{display:flex}
+#split .spTop{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+#split .spTop b{flex:1;text-align:center;font-family:"Gowun Batang",serif;font-size:17px}
+#split .spBot{padding:10px 12px 14px;background:var(--paper);border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--muted)}
+#split .spBtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+#split button{white-space:nowrap}#split button:disabled{opacity:.4;cursor:default}
+#split .spAll{display:none;margin-top:10px;font-size:14px;color:var(--ink);cursor:pointer}
+#spArea{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#spPage{position:relative;background:#fff;box-shadow:0 8px 24px rgba(60,50,30,.15)}
+#spPage canvas{position:absolute;inset:0;width:100%;height:100%}
+#spPage canvas+canvas{mix-blend-mode:multiply}
+.spPart{position:absolute;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.spPart.on{border:2px solid var(--accent);background:rgba(142,42,29,.09)}
+.spPart i{font-style:normal;width:40px;height:40px;border-radius:50%;background:rgba(29,27,24,.9);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.spLine{position:absolute;display:flex;align-items:center;justify-content:center;touch-action:none}
+.spLine.v{width:44px;cursor:ew-resize}.spLine.h{height:44px;cursor:ns-resize}
+.spLine::before{content:"";position:absolute;background:var(--accent)}
+.spLine.v::before{width:3px;top:0;bottom:0;left:20.5px}.spLine.h::before{height:3px;left:0;right:0;top:20.5px}
+.spLine span{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.spLine.v span{top:calc(85% - 17px)}.spLine.h span{left:calc(85% - 17px)}
 /* ---------- 확대 ---------- */
 #pages{will-change:transform;transform-origin:50% 50%}
 /* 뒤로 버튼 · 전체화면(위 막대 숨김)에서는 쪽 미리보기도 숨김 */
@@ -510,6 +532,7 @@ body.night #stage{background:#111}
     <button id="btnOpen"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>악보 열기</span></button>
     <button id="btnSave"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg><span>악보 저장</span></button>
     <button id="btnInk"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><span>편집</span></button>
+    <button id="edSplit2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 2v20" stroke-dasharray="3 2.4"/></svg><span>쪽 나누기</span></button>
     <button id="edClear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>이 쪽 비우기</span></button>
     <button id="btnCam"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><span>카메라 켜기</span></button>
     <button id="btnCal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>기준 맞추기</span></button>
@@ -596,6 +619,7 @@ body.night #stage{background:#111}
   <button class="tl" data-t="jp"><span class="gl">↪</span><span>점프</span></button>
   <button class="tl" data-t="er"><svg viewBox="0 0 24 24"><path d="M8 20l-4-4L14 6l6 6-8 8z"/><path d="M9 11l6 6"/><path d="M12 20h8"/></svg><span>지우개</span></button>
   <div class="rsep"></div>
+  <button class="tl" id="edSplit"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 2v20" stroke-dasharray="3 2.4"/></svg><span>쪽 나누기</span></button>
   <button class="tl" id="inkUndo"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-2" transform="translate(0 -3)"/></svg><span>되돌리기</span></button>
   <button class="tl" id="inkRedo"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a6 6 0 0 0 0 12h2" transform="translate(0 -3)"/></svg><span>다시</span></button>
 </div>
@@ -611,6 +635,15 @@ body.night #stage{background:#111}
   <div class="cpRow" id="cpBass"><div class="k">베이스 ( / )</div></div>
   <input id="cpFree" placeholder="직접 입력 (예: F#m7(b5), Bb/D)" autocomplete="off">
   <div class="cpFoot"><button id="cpDel">삭제</button><button id="cpCancel">취소</button><button class="primary" id="cpOk">넣기</button></div>
+</div>
+
+<div id="split">
+  <div class="spTop"><button id="spCancel">취소</button><b>쪽 나누기</b><button class="primary" id="spOk">쪽 나누기</button></div>
+  <div id="spArea"><div id="spPage"></div></div>
+  <div class="spBot"><div id="spHint"></div>
+    <div class="spBtns"><button id="spV">좌우로 나누기</button><button id="spH">위아래로 나누기</button><button id="spReset">처음부터 다시</button><button id="spMerge">나눈 쪽 합치기</button></div>
+    <label class="spAll" id="spAllL"><input type="checkbox" id="spAll"> 같은 모양의 다른 쪽도 똑같이 나누기</label>
+  </div>
 </div>
 
 <div id="exp">
@@ -691,6 +724,7 @@ function ovPush(name){ if(popping) return; const c=history.state||{v:"play"}; if
 function closeOverlay(name){
   if(name==="tuner"&&$("#tuner").classList.contains("on")) closeTuner();
   if(name==="exp") $("#exp").classList.remove("on");
+  if(name==="split") $("#split").classList.remove("on");
   if(name==="drawer") $("#drawer").classList.remove("open");
   if(name==="lib") $("#lib").classList.remove("on");
   if(name==="edit"&&editing) setEditing(false);
@@ -700,7 +734,7 @@ addEventListener("popstate",e=>{
   popping=true;
   try{
     const st=e.state||{v:"home"};
-    ["tuner","exp","drawer","edit","lib"].forEach(o=>{ if(st.ov!==o) closeOverlay(o); });
+    ["tuner","exp","split","drawer","edit","lib"].forEach(o=>{ if(st.ov!==o&&!(o==="edit"&&st.ov==="split")) closeOverlay(o); });
     if(st.ov==="lib") openLib(true);
     if(st.v==="play"&&total){ $("#welcome").classList.remove("on"); if(st.ov==="edit"&&!editing) setEditing(true); }
     else goStep(V_STEP[st.v]||(total?"stepLoad":"stepHome"));
@@ -879,6 +913,10 @@ function drawSample(n,W,H){
   x.font=`${28*k}px sans-serif`; x.fillStyle="#555"; x.fillText(`- ${n} / ${total} -`,500*k,1380*k);
   return c;
 }
+const FULL=[0,0,1,1]; // 나눈 쪽은 crop=[왼,위,오,아] 영역만 보여 줌 (key 꼬리표 '@@cut…', 앱과 같은 형식)
+const cutTag=r=>"@@cut"+r.map(v=>Math.round(v*10000)).join(",");
+function splitKey(k){ const d=k.lastIndexOf("@@dup"), dup=d<0?"":k.slice(d), b=d<0?k:k.slice(0,d), m=/^(.*)@@cut(\d+),(\d+),(\d+),(\d+)$/s.exec(b);
+  return m?[m[1],m.slice(2).map(v=>v/10000),dup]:[b,undefined,dup]; }
 async function renderPage(n,W,H){
   const key=`${n}|${Math.round(W)}x${Math.round(H)}`;
   if(cache.has(key)) return cache.get(key);
@@ -886,12 +924,12 @@ async function renderPage(n,W,H){
   const P=pages[n-1];
   if(sample) c=drawSample(n,W,H);
   else if(P.doc){
-    const page=await P.doc.getPage(P.n), vp=page.getViewport({scale:1});
-    const f=fitCanvas(vp.width,vp.height,W,H); c=f.c;
-    await page.render({canvasContext:c.getContext("2d"), viewport:page.getViewport({scale:f.scale})}).promise;
+    const page=await P.doc.getPage(P.n), vp=page.getViewport({scale:1}), r=P.crop||FULL;
+    const f=fitCanvas(vp.width*(r[2]-r[0]),vp.height*(r[3]-r[1]),W,H); c=f.c;
+    await page.render({canvasContext:c.getContext("2d"), viewport:page.getViewport({scale:f.scale,offsetX:-r[0]*vp.width*f.scale,offsetY:-r[1]*vp.height*f.scale})}).promise;
   }else{
-    const im=P.img, f=fitCanvas(im.naturalWidth,im.naturalHeight,W,H); c=f.c;
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    const im=P.img, r=P.crop||FULL, w=im.naturalWidth, h=im.naturalHeight, f=fitCanvas(w*(r[2]-r[0]),h*(r[3]-r[1]),W,H); c=f.c;
+    c.getContext("2d").drawImage(im,r[0]*w,r[1]*h,(r[2]-r[0])*w,(r[3]-r[1])*h,0,0,c.width,c.height);
   }
   cache.set(key,c); if(cache.size>10) cache.delete(cache.keys().next().value);
   return c;
@@ -1617,7 +1655,7 @@ document.querySelectorAll("#inkbar [data-t]").forEach(b=>b.onclick=()=>setTool(b
 function setEditing(v){
   editing=v; document.body.classList.toggle("editing",v); closeChord();
   tp.clear(); pinch=null; resetZoom();
-  if(v){ setTool(tool.t||"pen"); updUndo(); }
+  if(v){ setTool(tool.t||"pen"); updUndo(); splitHint(); }
   else $("#metro").classList.add("show");
   setTimeout(()=>{ cache.clear(); show(); },60);
 }
@@ -1635,6 +1673,90 @@ addEventListener("keydown",e=>{ if(!editing||e.target.closest?.("input")) return
 },true);
 ["pointerdown","pointerup"].forEach(ev=>$("#inkbar").addEventListener(ev,e=>e.stopPropagation()));
 drawProps(); updUndo();
+
+/* ---------- 쪽 나누기: 원본은 그대로 두고 쪽마다 보여 줄 영역만 기억 ---------- */
+const SP={root:null,sel:null,P:null,px:null,w:0,h:0,a:1,tok:0};
+async function aspectOf(P){ const r=P.crop||FULL; let a; if(P.doc){ const v=(await P.doc.getPage(P.n)).getViewport({scale:1}); a=v.width/v.height; } else a=P.img.naturalWidth/P.img.naturalHeight; return a*(r[2]-r[0])/(r[3]-r[1]); }
+async function splitHint(){ const P=pages[cur-1]; if(sample||!P||P.crop) return; try{ if(await aspectOf(P)>=1.15&&editing) toast("한 쪽에 악보가 여러 개면 ‘쪽 나누기’로 따로 볼 수 있어요",2800); }catch(e){} }
+const spParts=(n,r)=>n.v?[[r[0],r[1],r[0]+(r[2]-r[0])*n.at,r[3]],[r[0]+(r[2]-r[0])*n.at,r[1],r[2],r[3]]]:[[r[0],r[1],r[2],r[1]+(r[3]-r[1])*n.at],[r[0],r[1]+(r[3]-r[1])*n.at,r[2],r[3]]];
+const spLeaves=(n,r=FULL)=>{ if(n.v===undefined) return [[n,r]]; const [p,q]=spParts(n,r); return [...spLeaves(n.a,p),...spLeaves(n.b,q)]; };
+const spLines=(n,r=FULL)=>{ if(n.v===undefined) return []; const [p,q]=spParts(n,r); return [[n,r],...spLines(n.a,p),...spLines(n.b,q)]; };
+const clampAt=v=>Math.max(.1,Math.min(.9,v));
+function findGap(d,w,h,r,v){ // 악보 사이에서 가장 넓게 비어 있는 곳
+  const x0=Math.round(r[0]*w), x1=Math.min(w,Math.round(r[2]*w)), y0=Math.round(r[1]*h), y1=Math.min(h,Math.round(r[3]*h)), len=v?x1-x0:y1-y0, ac=v?y1-y0:x1-x0;
+  if(len<20||ac<20) return .5;
+  let best=0, mid=len/2, st=-1; const to=Math.round(len*.75);
+  for(let i=Math.round(len*.25);i<=to;i++){ let dark=0;
+    if(i<to) for(let j=0;j<ac;j++){ const p=((v?y0+j:y0+i)*w+(v?x0+i:x0+j))*4; if(d[p]+d[p+1]+d[p+2]<600) dark++; }
+    if(i<to&&dark<=ac*.004){ if(st<0) st=i; }
+    else if(st>=0){ const run=i-st, m=(st+i)/2; if(run>best||(run===best&&Math.abs(m-len/2)<Math.abs(mid-len/2))){ best=run; mid=m; } st=-1; } }
+  return best<Math.max(2,len*.006)?.5:mid/len;
+}
+const spSelRect=()=>spLeaves(SP.root).find(l=>l[0]===SP.sel)[1];
+function spCut(v){ const n=SP.sel, at=clampAt(findGap(SP.px,SP.w,SP.h,spSelRect(),v)); Object.assign(n,{v,at,a:{},b:{}}); SP.sel=n.a; }
+const spAlike=async()=>{ const P=SP.P, out=[]; if(P.crop) return out; for(const Q of pages) if(Q!==P&&!Q.crop&&(Q.song??0)===(P.song??0)&&Math.abs(await aspectOf(Q)/SP.a-1)<.03) out.push(Q); return out; };
+async function openSplit(){
+  if(!total||sample) return toast("이 악보는 나눌 수 없어요");
+  const tok=++SP.tok, P=pages[cur-1]; closeChord();
+  const c0=await renderPage(cur,1400,1400); if(tok!==SP.tok) return;
+  const c=document.createElement("canvas"); c.width=c0.width; c.height=c0.height; const x=c.getContext("2d",{willReadFrequently:true}); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(c0,0,0);
+  Object.assign(SP,{P,w:c.width,h:c.height,a:c.width/c.height,px:x.getImageData(0,0,c.width,c.height).data,root:{}}); SP.sel=SP.root;
+  if(!P.crop&&SP.a>1.15) spCut(true); // 가로로 긴 쪽은 대개 두 곡이 나란히 있음
+  $("#spPage").replaceChildren(c,inkLayer(cur,c.width,c.height));
+  $("#spMerge").style.display=P.crop?"":"none"; $("#spAll").checked=false; $("#spAllL").style.display="none";
+  $("#toast").classList.remove("on"); ovPush("split"); $("#split").classList.add("on"); drawSplit();
+  spAlike().then(l=>{ if(tok===SP.tok&&l.length) { $("#spAllL").style.display="inline-block"; drawSplit(); } });
+}
+function drawSplit(){
+  const A=$("#spArea"), pg=$("#spPage"), W=Math.max(40,A.clientWidth-40), H=Math.max(40,A.clientHeight-32), w=Math.min(W,H*SP.a);
+  pg.style.width=w+"px"; pg.style.height=w/SP.a+"px";
+  pg.querySelectorAll(".spPart,.spLine").forEach(e=>e.remove());
+  const L=spLeaves(SP.root), pc=v=>v*100+"%";
+  L.forEach(([n,r],i)=>{ const d=document.createElement("div"); d.className="spPart"+(L.length>1&&n===SP.sel?" on":""); Object.assign(d.style,{left:pc(r[0]),top:pc(r[1]),width:pc(r[2]-r[0]),height:pc(r[3]-r[1])});
+    if(L.length>1) d.innerHTML=`<i>${i+1}</i>`; d.onclick=()=>{ SP.sel=n; drawSplit(); }; pg.append(d); });
+  spLines(SP.root).forEach(([n,r])=>{ const d=document.createElement("div"), at=n.v?r[0]+(r[2]-r[0])*n.at:r[1]+(r[3]-r[1])*n.at; d.className="spLine "+(n.v?"v":"h"); d.innerHTML=`<span>${n.v?"↔":"↕"}</span>`;
+    Object.assign(d.style,n.v?{left:`calc(${pc(at)} - 22px)`,top:pc(r[1]),height:pc(r[3]-r[1])}:{top:`calc(${pc(at)} - 22px)`,left:pc(r[0]),width:pc(r[2]-r[0])});
+    d.onpointerdown=e=>{ e.preventDefault(); const b=pg.getBoundingClientRect(), s=n.v?e.clientX:e.clientY, a0=n.at, len=n.v?b.width*(r[2]-r[0]):b.height*(r[3]-r[1]);
+      const mv=q=>{ if(q.pointerId!==e.pointerId) return; n.at=clampAt(a0+((n.v?q.clientX:q.clientY)-s)/len); drawSplit(); }, up=q=>{ if(q.pointerId!==e.pointerId) return; removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up); };
+      addEventListener("pointermove",mv); addEventListener("pointerup",up); addEventListener("pointercancel",up); };
+    pg.append(d); });
+  const s=spSelRect(), k=L.length; $("#spV").disabled=s[2]-s[0]<.2; $("#spH").disabled=s[3]-s[1]<.2; $("#spReset").style.display=k>1?"":"none";
+  $("#spOk").disabled=k<2; $("#spOk").textContent=k<2?"쪽 나누기":`${k}쪽으로 나누기`;
+  $("#spHint").textContent=k<2?"나눌 방향을 고르세요":"선을 끌어 위치를 맞추세요 · 조각을 누르고 또 나눌 수 있어요";
+}
+/* 필기를 영역 a 기준에서 b 기준으로 옮긴 사본 */
+function moveInk(s,a,b){ const o=clone(s), aw=a[2]-a[0], ah=a[3]-a[1], bw=b[2]-b[0], bh=b[3]-b[1], fx=x=>(a[0]+x*aw-b[0])/bw, fy=y=>(a[1]+y*ah-b[1])/bh;
+  if(isObj(o)){ o.x=fx(o.x); o.y=fy(o.y); o.z*=aw/bw; delete o.bw; delete o.bh; } else { o.p=o.p.map(([x,y])=>[fx(x),fy(y)]); o.w*=aw/bw; } return o; }
+function inkSpot(s){ if(isObj(s)||!s.p?.length) return [s.x||0,s.y||0]; const X=s.p.map(p=>p[0]), Y=s.p.map(p=>p[1]), m=v=>(v.reduce((a,b)=>Math.min(a,b))+v.reduce((a,b)=>Math.max(a,b)))/2; return [m(X),m(Y)]; }
+function retarget(old,to){ pages.forEach(P=>(INK[P.key]||[]).forEach(s=>{ if(s.t==="jp"&&old.includes(s.to)) s.to=to; })); }
+function newPage(P,crop){ const [raw,,dup]=splitKey(P.key), b=raw+(crop?cutTag(crop):""); let key=b+dup; for(let i=2;pages.some(p=>(p.song??0)===(P.song??0)&&p.key===key);i++) key=b+"@@dup"+i; return {...P,key,crop,el:null,th:null,thDone:false}; }
+function splitPage(P,rects){
+  const a=P.crop||FULL, rd=v=>Math.round(v*10000)/10000, at=pages.indexOf(P), out=[]; pages.splice(at,1);
+  for(const r of rects){ const N=newPage(P,[a[0]+r[0]*(a[2]-a[0]),a[1]+r[1]*(a[3]-a[1]),a[0]+r[2]*(a[2]-a[0]),a[1]+r[3]*(a[3]-a[1])].map(rd)); pages.splice(at+out.length,0,N); out.push(N); }
+  const lists=out.map(()=>[]);
+  (INK[P.key]||[]).forEach(s=>{ const [x,y]=inkSpot(s), X=a[0]+x*(a[2]-a[0]), Y=a[1]+y*(a[3]-a[1]); let b=0, bd=1e9;
+    out.forEach(({crop:c},i)=>{ const d=Math.max(0,c[0]-X,X-c[2])+Math.max(0,c[1]-Y,Y-c[3]); if(d<bd){ bd=d; b=i; } }); lists[b].push(moveInk(s,a,out[b].crop)); });
+  out.forEach((N,i)=>INK[N.key]=lists[i]); retarget([P.key],out[0].key); return out;
+}
+function mergePieces(P){
+  const [raw,,dup]=splitKey(P.key), parts=pages.filter(q=>{ if(!q.crop||(q.song??0)!==(P.song??0)) return false; const k=splitKey(q.key); return k[0]===raw&&k[2]===dup; }), at=pages.indexOf(parts[0]);
+  pages=pages.filter(q=>!parts.includes(q)); const N=newPage(P,undefined); pages.splice(at,0,N);
+  INK[N.key]=parts.flatMap(q=>(INK[q.key]||[]).map(s=>moveInk(s,q.crop,FULL))); retarget(parts.map(q=>q.key),N.key); return N;
+}
+function splitDone(keep,msg){ // 쪽 번호가 달라졌으니 예전 되돌리기·구간 반복은 비움
+  total=pages.length; cur=pages.indexOf(keep)+1; undoStack=[]; redoStack=[]; updUndo(); LOOP={a:0,b:0}; drawLoop(); half=false; songAt=-2;
+  saveInk(); cache.clear(); resetZoom(); buildRail(); saveOrder(); ovClose("split"); show(); toast(msg,2000); }
+$("#edSplit").onclick=openSplit; $("#edSplit2").onclick=()=>{ ovClose("drawer"); setTimeout(openSplit,120); };
+$("#spCancel").onclick=()=>ovClose("split");
+$("#spV").onclick=()=>{ spCut(true); drawSplit(); }; $("#spH").onclick=()=>{ spCut(false); drawSplit(); };
+$("#spReset").onclick=()=>{ SP.sel=SP.root={}; drawSplit(); };
+$("#spMerge").onclick=()=>splitDone(mergePieces(SP.P),"원래 쪽으로 합쳤어요");
+$("#spOk").onclick=async()=>{ const rects=spLeaves(SP.root).map(l=>l[1]); if(rects.length<2) return; $("#spOk").disabled=true;
+  const more=$("#spAll").checked?await spAlike():[], first=splitPage(SP.P,rects); let n=first.length; for(const Q of more) n+=splitPage(Q,rects).length;
+  splitDone(first[0],`${n}쪽으로 나눴어요 · 쪽 나누기에서 다시 합칠 수 있어요`); };
+["pointerdown","pointerup","wheel"].forEach(ev=>$("#split").addEventListener(ev,e=>e.stopPropagation()));
+addEventListener("resize",()=>{ if($("#split").classList.contains("on")) drawSplit(); });
+addEventListener("keydown",e=>{ if(!$("#split").classList.contains("on")) return; e.stopImmediatePropagation(); if(e.key==="Escape") ovClose("split"); },true);
 
 /* ---------- 내보내기: PDF·이미지로 공유/저장 ---------- */
 const EX={fmt:"pdf",range:"all",files:null};
@@ -1773,10 +1895,10 @@ refreshAll();
 /* ---------- 왼쪽 쪽 미리보기: 누르면 이동, 길게 눌러 끌면 순서 바꾸기 ---------- */
 async function thumbOf(P){
   if(P.th) return P.th;
-  const c=document.createElement("canvas"), W=150;
-  if(P.doc){ const pg=await P.doc.getPage(P.n), vp=pg.getViewport({scale:1}), sc=W/vp.width; c.width=W; c.height=Math.round(vp.height*sc);
-    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:x,viewport:pg.getViewport({scale:sc})}).promise; }
-  else{ const im=P.img; c.width=W; c.height=Math.round(W*im.naturalHeight/im.naturalWidth); c.getContext("2d").drawImage(im,0,0,c.width,c.height); }
+  const c=document.createElement("canvas"), W=150, r=P.crop||FULL, rw=r[2]-r[0], rh=r[3]-r[1];
+  if(P.doc){ const pg=await P.doc.getPage(P.n), vp=pg.getViewport({scale:1}), sc=W/(vp.width*rw); c.width=W; c.height=Math.round(vp.height*rh*sc);
+    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:x,viewport:pg.getViewport({scale:sc,offsetX:-r[0]*vp.width*sc,offsetY:-r[1]*vp.height*sc})}).promise; }
+  else{ const im=P.img, w=im.naturalWidth, h=im.naturalHeight; c.width=W; c.height=Math.round(W*h*rh/(w*rw)); c.getContext("2d").drawImage(im,r[0]*w,r[1]*h,rw*w,rh*h,0,0,c.width,c.height); }
   return P.th=c;
 }
 let railTok=0;
@@ -1885,7 +2007,7 @@ async function saveScore(){
 }
 async function recItems(id){ const r=await idb("files","readonly",st=>st.get(id)), out=[]; for(const f of (r?.files||[])) out.push(await loadFile(new File([f.buf],f.name,{type:f.type}))); return out; }
 function applyOrder(pg,order){ if(!order||!order.length) return pg; const by=new Map(pg.map(P=>[P.key,P])), used=new Set(), out=[];
-  for(const k of order){ const b=k.split("@@dup")[0], P=by.get(b); if(!P) continue; out.push(k===b?P:{...P,key:k}); used.add(b); }
+  for(const k of order){ const [b,crop]=splitKey(k), P=by.get(b); if(!P) continue; out.push(k===b?P:{...P,key:k,crop}); used.add(b); }
   return out.concat(pg.filter(P=>!used.has(P.key))); }
 async function libOpen(list,title,id){
   $("#lib").classList.add("busy");
